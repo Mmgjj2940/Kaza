@@ -105,6 +105,7 @@ body{background:var(--bgi),var(--bg);background-attachment:fixed}
 #sbar{display:none;gap:10px;padding:8px 10px}#sbar .bt{flex:1;display:flex;gap:8px;align-items:center;justify-content:center;border-radius:30px;padding:14px}
 #rbar:empty{display:none}.rb{display:flex;align-items:center;gap:8px;padding:4px 10px;margin-bottom:6px;border-radius:16px;background:var(--p);border:1px solid var(--ln);border-inline-start:3px solid var(--ac);font-size:13px}.rb span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rq{border-inline-start:3px solid var(--ac);padding:2px 8px;margin-bottom:4px;font-size:13px;background:var(--p2);border-radius:8px;cursor:pointer}
+.sp0{width:36px;height:36px;border:3px solid #0b62b933;border-top-color:#0b62b9;border-radius:50%;animation:sp0 1s linear infinite}@keyframes sp0{to{transform:rotate(360deg)}}
 </style></head><body>
 <div class="app" id="app">
 <aside id="side"><div id="top"><div class="tr" id="tt"></div><input id="q" class="in"></div><div id="body"></div>
@@ -113,15 +114,20 @@ body{background:var(--bgi),var(--bg);background-attachment:fixed}
 <form id="cf"><div id="rbar"></div><div class="pill"><button type="button" class="mbtn" id="mb"></button><button type="button" class="ib" data-a="cam" id="cb"></button><textarea id="tx" rows="1"></textarea><button type="button" class="ib" data-a="emo" id="eb"></button><div id="me2"></div></div><div id="ep"></div></form><div id="jb" class="jb" style="display:none"></div><div id="sbar"></div></main>
 <div id="ov"></div></div><input type="file" id="fp" accept="image/*" hidden><input type="file" id="fi" accept="image/*,video/*,audio/*" hidden>
 <script>
+(function(){var ov=document.getElementById('ov');if(ov){ov.className='pg';ov.innerHTML='<div class="lgp"><div class="sp0"></div><p class="tm">Kaza \u00b7 \u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u0645\u064a\u0644...</p></div>'}})();
 function kzErr(m){var d=document.getElementById('kzerr');if(!d){d=document.createElement('div');d.id='kzerr';d.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:99;background:#b3261e;color:#fff;padding:8px 12px;font:12px monospace;direction:ltr';document.body.appendChild(d)}d.textContent='Error: '+m}
+function kzOk(){var d=document.getElementById('kzerr');if(d)d.remove()}
 window.addEventListener('error',function(e){kzErr(e.message)});window.addEventListener('unhandledrejection',function(e){kzErr((e.reason&&e.reason.message)||e.reason)});
-setTimeout(function(){if(!window.__kz)kzErr('Firebase failed to load: blocked network or CDN')},8000);
+setTimeout(function(){if(!window.__kz)kzErr('The app script did not start (old browser, blocked script or very slow network)')},8000);
 </script>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,GithubAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,doc,collection,query,where,orderBy,limit,onSnapshot,setDoc,updateDoc,deleteDoc,getDoc,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 window.__kz=1;
+const FBU=[['https://www.gstatic.com/firebasejs/13.4.0/firebase-','.js'],['https://www.gstatic.com/firebasejs/10.14.1/firebase-','.js'],['https://esm.sh/firebase@10.14.1/',''],['https://cdn.jsdelivr.net/npm/firebase@10.14.1/','/+esm']].map(([a,b])=>['app','auth','firestore'].map(n=>a+n+b));
+const FBE=[];let FB=null;
+for(const u of FBU){try{FB=await Promise.race([Promise.all(u.map(x=>import(x))),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),9000))]);break}catch(e){FBE.push(new URL(u[0]).host+': '+((e&&e.message)||e))}}
+if(!FB){window.kzErr&&kzErr('Firebase failed to load ('+FBE.join(' | ')+'). Try another network, disable VPN/Private DNS/ad-block.');await new Promise(()=>{})}
+window.__kzfb=1;window.kzOk&&kzOk();
+const {initializeApp}=FB[0],{getAuth,GithubAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut}=FB[1],{getFirestore,doc,collection,query,where,orderBy,limit,onSnapshot,setDoc,updateDoc,deleteDoc,getDoc,runTransaction}=FB[2];
 const app=initializeApp({apiKey:"AIzaSyBk_eW04ZLdcAmPNVFhv0nFQZ1gLxRuyCk",authDomain:"kaza-a70fb.firebaseapp.com",projectId:"kaza-a70fb",storageBucket:"kaza-a70fb.firebasestorage.app",messagingSenderId:"905441984467",appId:"1:905441984467:web:5c32c3b6cafe0d3e64b926"}),auth=getAuth(app),fs=getFirestore(app);
 const flat=(o,p='',r={})=>{for(const k in o){const v=o[k];if(v&&typeof v=='object'&&!Array.isArray(v))flat(v,p+k+'.',r);else r[p+k]=v}return r};
 const dref=r=>({id:r.id,onSnapshot:(n,e)=>onSnapshot(r,n,e),set:d=>setDoc(r,d),update:d=>updateDoc(r,flat(d)),delete:()=>deleteDoc(r),get:()=>getDoc(r)});
@@ -411,4 +417,107 @@ const cmp=b=>new Promise(r=>{if(b.type=='image/gif')return r(b);const i=new Imag
 const meta=(b,k)=>new Promise(r=>{if(k=='aud')return r({});const u=URL.createObjectURL(b),el=document.createElement(k=='img'?'img':'video');setTimeout(()=>r({}),5000);
  const fin=()=>{const w=el.naturalWidth||el.videoWidth||320,h=el.naturalHeight||el.videoHeight||240,s=Math.min(1,40/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*s|0);c.height=Math.max(1,h*s|0);let th='';try{c.getContext('2d').drawImage(el,0,0,c.width,c.height);th=c.toDataURL('image/jpeg',.5)}catch(e){}URL.revokeObjectURL(u);r({w,h,th,d:Math.round(el.duration||0)||0})};
  el.onerror=()=>r({});if(k=='img')el.onload=fin;else{el.preload='metadata';el.muted=true;el.onloadeddata=()=>{el.currentTime=.1};el.onseeked=fin}el.src=u});
-async function sendMedia(b,k,n){if(!cur)return;if(k=='img')b=await cmp(b);if(b.size>6*1024**3)return toast(T('الحد الأقصى للملف 6 جيجابايت','Max 
+async function sendMedia(b,k,n){if(!cur)return;if(k=='img')b=await cmp(b);if(b.size>6*1024**3)return toast(T('الحد الأقصى للملف 6 جيجابايت','Max file size is 6 GB'));
+ const cid=cur,mt=await meta(b,k),id=rid(),md={k,s:b.size,mt:b.type||'application/octet-stream',n:n||'',r:1,...mt},m={id,f:uid,x:'',t:Date.now(),md};
+ if(reply){m.rp=reply;reply=null;rbar()}
+ await post(cid,m,b)}
+async function pump(ch,b){let sent=0,acked=0,res;ch.onmessage=e=>{if(typeof e.data=='string'&&e.data[0]=='A'){acked=+e.data.slice(1);res&&res()}};
+ ch.bufferedAmountLowThreshold=262144;ch.send(JSON.stringify({s:b.size}));
+ for(let o=0;o<b.size;o+=262144){const buf=await b.slice(o,o+262144).arrayBuffer();
+  for(let i=0;i<buf.byteLength;i+=16384){while(sent-acked>8e6&&ch.readyState=='open')await Promise.race([new Promise(r=>res=r),new Promise(r=>setTimeout(r,3000))]);
+   if(ch.readyState!='open'){nadd('tx',kOf(b),sent);return}if(ch.bufferedAmount>1048576)await new Promise(r=>ch.addEventListener('bufferedamountlow',r,{once:true}));
+   const c=buf.slice(i,i+16384);ch.send(c);sent+=c.byteLength}}
+ nadd('tx',kOf(b),sent);ch.send('END')}
+async function serve(id,r){if(srv[id]||Date.now()-r.t>60000)return;srv[id]=1;const rf=db.doc('rtc/'+id);
+ if(!((C[r.cid]?.members||(r.cid||'').split('_')).includes(r.from)))return;
+ const b=await mget(r.mid);if(!b){rf.update({err:1}).catch(()=>{});return}
+ const pc=new RTCPeerConnection(RTC);let unI;
+ pc.onicecandidate=e=>e.candidate&&db.collection('rtc/'+id+'/ice').doc().set({by:uid,c:JSON.stringify(e.candidate)}).catch(()=>{});
+ let wl;wlk().then(x=>wl=x);pc.ondatachannel=e=>{const ch=e.channel;ch.onopen=()=>pump(ch,b).catch(()=>{})};
+ pc.onconnectionstatechange=()=>{if(['closed','failed','disconnected'].includes(pc.connectionState)){unI&&unI();pc.close();wl&&wl.release&&wl.release().catch(()=>{})}};
+ try{await pc.setRemoteDescription(r.offer);const a=await pc.createAnswer();await pc.setLocalDescription(a);await rf.update({answer:{type:a.type,sdp:a.sdp}});
+  unI=db.collection('rtc/'+id+'/ice').onSnapshot(q=>q.docChanges().forEach(c=>{if(c.type=='added'){const x=c.doc.data();if(x.by!=uid)pc.addIceCandidate(JSON.parse(x.c)).catch(()=>{})}}));setTimeout(()=>{unI&&unI()},180000)}catch(e){pc.close()}}
+let lo=0;
+const MS={};let reply=null,editing=null,sel=new Set(),selMode=false,lpT,lpFired=0,fwIds=[],chatsRes;const chatsReady=new Promise(r=>chatsRes=r);
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(36).padStart(2,'0')).join('');
+const MT=k=>({img:T('📷 صورة','📷 Photo'),vid:T('🎬 فيديو','🎬 Video'),aud:T('🎤 رسالة صوتية','🎤 Voice message')}[k]||'');
+const lput=async(cid,m)=>{const a=MS[cid]=MS[cid]||[],i=a.findIndex(x=>x.id==m.id);m={...m,cid};if(i>=0)a[i]=m;else{a.push(m);a.sort((p,q)=>p.t-q.t)}const d=await idb;if(d)try{d.transaction('msg','readwrite').objectStore('msg').put({...m,k:cid+'/'+m.id})}catch(e){}return m};
+const ldel=async(cid,id)=>{const a=MS[cid]||[],i=a.findIndex(x=>x.id==id);if(i>=0)a.splice(i,1);const d=await idb;if(d)try{d.transaction('msg','readwrite').objectStore('msg').delete(cid+'/'+id)}catch(e){}};
+const lload=async()=>{const d=await idb;if(!d)return;await new Promise(res=>{try{const q=d.transaction('msg').objectStore('msg').openCursor();q.onsuccess=()=>{const c=q.result;if(c){const v={...c.value};delete v.k;(MS[v.cid]=MS[v.cid]||[]).push(v);c.continue()}else res()};q.onerror=()=>res()}catch(e){res()}});for(const k in MS)MS[k].sort((a,b)=>a.t-b.t)};
+const lastOf=k=>{const a=MS[k];return a&&a.length?a[a.length-1]:null};
+const findM=id=>{for(const k in MS){const m=MS[k].find(x=>x.id==id);if(m)return m}};
+const recips=(cid,c)=>c.type=='s'?[]:(c.type=='g'||c.type=='c'?(c.members||[]):(c.members||cid.split('_'))).filter(u=>u!=uid);
+const deliver=(cid,c,x)=>Promise.all(recips(cid,c).map(r=>db.doc('inbox/'+r+'/m/'+x.id+'-'+x.op+(x.op=='m'?'':'-'+(x.t||''))).set({...x,cid,f:uid})));
+async function post(cid,msg,blob){const c=getC(cid);await lput(cid,msg);
+ if(blob){live[msg.id]=blob;urls[msg.id]=URL.createObjectURL(blob);chk[msg.id]=1;mput(msg.id,blob).catch(()=>{});idxSet(msg.id,{k:msg.md.k,s:msg.md.s,c:cid,y:c.type,r:0,t:msg.t})}
+ if(cid==cur)rm();rs();
+ let md3=msg.md||null;if(blob&&md3&&md3.k=='aud'&&blob.size<=6e5){try{md3={...md3,b:await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(blob)})}}catch(e){}}
+ const px={op:'m',id:msg.id,x:msg.x||'',t:msg.t,md:md3,rp:msg.rp||null,fw:msg.fw||null};try{await deliver(cid,c,px)}catch(e){sendFail(e,cid,px)}}
+const okMd=d=>d&&typeof d=='object'&&['img','vid','aud'].includes(d.k)&&Number.isFinite(+d.s)&&typeof d.mt=='string';
+async function handleIn(x,first){const cid=x.cid;if(typeof cid!='string'||cid.length>80||typeof x.id!='string')return;
+ let ok;if(cid.includes('_')){const p=cid.split('_');ok=p.includes(uid)&&p.includes(x.f)}else{await chatsReady;if(!C[cid]){try{const d=await db.doc('chats/'+cid).get();if(d.exists())C[cid]=d.data()}catch(e){}}ok=(C[cid]?.members||[]).includes(x.f)}
+ if(!ok)return;const old=(MS[cid]||[]).find(a=>a.id==x.id);
+ if(x.op=='del'){if(old&&old.f==x.f){await ldel(cid,x.id);if(old.md)mdel(x.id)}return}
+ if(x.op=='edit'){if(old&&old.f==x.f&&typeof x.x=='string')await lput(cid,{...old,x:x.x.slice(0,4000),ed:1});return}
+ if(old)return;nadd('rx','msg',JSON.stringify(x).length);
+ let md2=okMd(x.md)?x.md:null;
+ if(md2&&md2.k=='aud'&&typeof md2.b=='string'){const bd=md2.b;md2={k:md2.k,s:md2.s,mt:md2.mt,n:md2.n||'',r:1};
+  if(/^data:audio\//.test(bd)&&bd.length<9e5){try{const bl=await(await fetch(bd)).blob();await mput(x.id,bl);idxSet(x.id,{k:'aud',s:bl.size,c:cid,y:getC(cid).type,r:1,t:Date.now()});urls[x.id]=URL.createObjectURL(bl);chk[x.id]=1;md2.s=bl.size;nadd('rx','aud',bl.size)}catch(e){}}}
+ const m=await lput(cid,{id:x.id,f:x.f,x:String(x.x||'').slice(0,4000),t:Number(x.t)||Date.now(),md:md2,rp:x.rp&&typeof x.rp.id=='string'?{id:x.rp.id,f:String(x.rp.f),x:String(x.rp.x||'').slice(0,100)}:null,fw:typeof x.fw=='string'?x.fw.slice(0,60):null});
+ if(m.md)chkM(m);
+ if(!first&&x.f!=uid&&!me.mute?.[cid]&&(cid!=cur||document.hidden)){me.snd!==false&&beep();if(me.bn&&document.hidden&&window.Notification&&Notification.permission=='granted')new Notification(tt(cid,getC(cid)),{body:me.pv2===false?'':(m.md?MT(m.md.k):m.x)})}}
+function rbar(){const b=$('#rbar');b.innerHTML=editing?`<div class="rb"><span>✎ ${T('تعديل الرسالة','Editing message')}</span><button type="button" class="ib" data-a="rpx">${I('x')}</button></div>`:reply?`<div class="rb"><span><b>${E(dnm(reply.f))}</b> ${E(reply.x)}</span><button type="button" class="ib" data-a="rpx">${I('x')}</button></div>`:''}
+async function doEdit(t){const id=editing,cid=cur,m=M.find(a=>a.id==id);editing=null;rbar();if(!m||t==m.x)return;await lput(cid,{...m,x:t,ed:1});rm();rs();deliver(cid,getC(cid),{op:'edit',id,x:t,t:Date.now()}).catch(()=>{})}
+const exitSelQuiet=()=>{sel.clear();selMode=false;$('#ml').classList.remove('sm');$('#sbar').style.display='none'};
+function exitSel(){exitSelQuiet();rh();rm()}
+function tsel(id,force){if(!force&&sel.has(id))sel.delete(id);else sel.add(id);selMode=sel.size>0;if(!selMode){exitSel();return}rm();rsel()}
+function rsel(){const n=sel.size,one=n==1?M.find(m=>m.id==[...sel][0]):null,canEdit=one&&one.f==uid&&!one.md&&one.x;
+ $('#ch').innerHTML=`<button class="ib" data-a="sx">${I('x')}</button><div class="selp">${n} ${T('محددة','selected')}</div><div class="selp ac">${canEdit?`<button class="ib" data-a="se">${I('pen')}</button>`:''}<button class="ib" data-a="sc">${I('copy')}</button><button class="ib" data-a="sd2">${I('trash')}</button></div>`;
+ $('#cf').style.display='none';$('#jb').style.display='none';const b=$('#sbar');b.style.display='flex';b.innerHTML=`<button class="bt g" data-a="srp" ${n==1?'':'style="opacity:.4"'}>${I('reply')} ${T('رد','Reply')}</button><button class="bt g" data-a="sfw">${I('fwd')} ${T('تحويل','Forward')}</button>`;$('#ml').classList.add('sm')}
+async function delMsgs(ids,all){const cid=cur,c=getC(cid),L=ids.map(id=>M.find(m=>m.id==id)).filter(Boolean);
+ for(const m of L){await ldel(cid,m.id);if(m.md)mdel(m.id)}
+ if(all)for(const m of L)if(m.f==uid)deliver(cid,c,{op:'del',id:m.id}).catch(()=>{});
+ exitSel();rs()}
+act.bb=(id,el,e)=>{if(lpFired){lpFired=0;return}if(selMode){tsel(id);return}if(e&&e.target.closest&&e.target.closest('.pb,.wv,.sp,video,audio'))return;const m=M.find(x=>x.id==id);if(m?.md?.k=='aud')act.mm(id)};
+act.sx=()=>exitSel();
+act.sc=()=>{const t=[...sel].map(id=>M.find(m=>m.id==id)).filter(m=>m&&m.x).sort((a,b)=>a.t-b.t).map(m=>m.x).join('\n');try{navigator.clipboard.writeText(t)}catch(e){}exitSel()};
+act.se=()=>{const m=M.find(x=>x.id==[...sel][0]);if(!m)return;editing=m.id;reply=null;exitSel();$('#tx').value=m.x;updMb();rbar();$('#tx').focus()};
+act.srp=()=>{if(sel.size!=1)return;const m=M.find(x=>x.id==[...sel][0]);if(!m)return;reply={id:m.id,f:m.f,x:(m.md?MT(m.md.k):m.x).slice(0,80)};exitSel();rbar();$('#tx').focus()};
+act.rpx=()=>{reply=null;editing=null;$('#tx').value='';updMb();rbar()};
+act.jm=id=>{const e=document.querySelector('.mr[data-id="'+CSS.escape(id)+'"]');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.style.outline='2px solid var(--ac)';setTimeout(()=>e.style.outline='',1200)}};
+act.sd2=()=>{const c=getC(cur),L=[...sel].map(id=>M.find(m=>m.id==id)).filter(Boolean),own=L.length&&c.type!='s'&&L.every(m=>m.f==uid);modal(`<b>${T('حذف الرسائل','Delete messages')} (${L.length})</b>${own?`<button class="bt d" data-a="dla">${T('حذف للجميع','Delete for everyone')}</button>`:''}<button class="bt ${own?'g':'d'}" data-a="dlm">${T('حذف لدي فقط','Delete for me')}</button><button class="bt g" data-a="cl">${T('إلغاء','Cancel')}</button>`)};
+act.dlm=()=>{cl();delMsgs([...sel],false)};act.dla=()=>{cl();delMsgs([...sel],true)};
+act.md=()=>{cl();sel.clear();sel.add(window._m.id);act.sd2()};
+act.sfw=()=>{fwIds=[...sel];const L=list().filter(([k,c])=>c.type!='c'||c.o==uid),us=FR().filter(([i])=>i!=uid&&!L.some(([k])=>k==[uid,i].sort().join('_')));
+ modal(`<b>${T('تحويل إلى','Forward to')}</b>${L.map(([k,c])=>`<div class="r" data-a="fwto:${k}">${avc(k,c,40)}<div class="rt nm">${E(tt(k,c))}</div></div>`).join('')}${us.map(([i,u])=>`<div class="r" data-a="fwto:${[uid,i].sort().join('_')}">${av(i,u.name,40)}<div class="rt nm">${E(u.name)}</div></div>`).join('')}<button class="bt g" data-a="cl">${T('إلغاء','Cancel')}</button>`)};
+act.fwto=async cid=>{cl();const L=fwIds.map(id=>M.find(m=>m.id==id)).filter(Boolean).sort((a,b)=>a.t-b.t);exitSel();let skip=0;
+ for(const m of L){const fw=m.fw||dnm(m.f);if(m.md){const b=await mget(m.id);if(!b){skip++;continue}await post(cid,{id:rid(),f:uid,x:m.x||'',t:Date.now(),md:{...m.md,r:1},fw},b)}else await post(cid,{id:rid(),f:uid,x:m.x,t:Date.now(),fw})}
+ open(cid);if(skip)toast(T('تعذر تحويل ملفات لم يتم تنزيلها بعد.','Could not forward media that is not downloaded yet.'))};
+act.dc=async()=>{cl();const k=cur;for(const m of [...(MS[k]||[])]){await ldel(k,m.id);if(m.md)mdel(m.id)}M=MS[k]=[];act.back()};
+{const el=$('#ml');
+ el.addEventListener('pointerdown',e=>{const b=e.target.closest('.bu');if(!b||e.target.closest('video,audio,.pb,.wv,.sp'))return;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=1;setTimeout(()=>lpFired=0,800);tsel(b.dataset.id,!selMode)},450)});
+ ['pointerup','pointercancel','pointerleave','pointermove'].forEach(v=>el.addEventListener(v,e=>{if(v=='pointermove'&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)<4)return;clearTimeout(lpT)}));
+ el.addEventListener('contextmenu',e=>{const b=e.target.closest('.bu');if(b){e.preventDefault();tsel(b.dataset.id,!selMode)}})}
+let spl=1;
+function splash(){$('#ov').className='pg';$('#ov').innerHTML=`<div class="lgp"><img src="${LOGO}" class="lgl"><p class="tm">${T('يتم الاتصال...','Connecting...')}</p></div>`}
+function login(){$('#ml').innerHTML='';$('#ov').className='pg';$('#ov').innerHTML=`<div class="lgp"><img src="${LOGO}" class="lgl"><h2 style="margin:6px 0 0">${T('مرحبًا بك في Kaza','Welcome to Kaza')}</h2><p class="tm">${T('شبكة الطلاب: تواصل مع زملائك وشارك الصور والرسائل بسهولة.','Student network: chat and share photos with your classmates.')}</p>${location.protocol=='file:'?`<p style="color:#e5484d">${T('أنت تفتح الملف مباشرة من الجهاز، وتسجيل الدخول لا يعمل هكذا. ارفع الملف على موقع https أولًا.','You opened the file locally; sign-in will not work. Host it on an https site first.')}</p>`:''}<button class="gh" data-a="gh"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>${T('تسجيل الدخول عبر GitHub','Sign in with GitHub')}</button></div>`}
+async function init(){splash();document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="'+MARK+'"><link rel="apple-touch-icon" href="'+MARK+'"><meta name="theme-color" content="#0b62b9">');
+ try{const us=await new Promise(r=>{const f=onAuthStateChanged(auth,u=>{f();r(u)})});if(us){uid=us.uid;dn=us.displayName||'';db=DB}}catch(e){}
+ navigator.storage?.persist?.();ap();rh();rs();
+ if(!db||!uid){lo=1;login();return}
+ await lload();for(const id in PVL)await picLoad(id);const to=setTimeout(()=>{if(!ok)toast(T('تعذر الاتصال بعد. سيستمر التطبيق بالمحاولة.','Cannot connect yet. Kaza will keep trying.'))},10000);
+watchU=ids=>{for(const k in UW)if(!ids.has(k)){UW[k]();delete UW[k]}
+  for(const k of ids)if(k&&!UW[k])UW[k]=db.doc('users/'+k).onSnapshot(s=>{if(s.exists())U[k]=s.data();else delete U[k];
+   if(U[k]&&U[k].pv&&picOld(k)&&(k==uid||isFr(k)))picGet(k);
+   if(k==uid){me=U[uid]||me;ok=1;clearTimeout(to);const need=!s.metadata.fromCache&&!(U[uid]&&U[uid].un);if(need&&!ob){ob=1;onboard()}else if(spl&&!need&&!s.metadata.fromCache){spl=0;cl()}ap();rs();rh()}
+   else{rs();if(cur)rh()}},()=>{})};
+ watchU(watchSet());
+ db.collection('rtc').where('to','==',uid).onSnapshot(s=>s.docChanges().forEach(c=>{if(c.type=='added')serve(c.doc.id,c.doc.data())}),()=>{});
+ db.collection('chats').where('type','==','c').limit(100).onSnapshot(s=>{CH={};s.docs.forEach(d=>CH[d.id]=d.data());rs()},()=>{});
+ db.collection('chats').where('members','array-contains',uid).onSnapshot(s=>{C={};s.docs.forEach(d=>C[d.id]=d.data());chatsRes();rs();rh()},()=>{});
+ for(const k in MS)MS[k].forEach(m=>m.md&&chkM(m));
+ let firstIn=1;db.collection('inbox/'+uid+'/m').onSnapshot(async s=>{const f0=firstIn;firstIn=0;for(const c of s.docChanges()){if(c.type!='added')continue;try{await handleIn(c.doc.data(),f0)}catch(e){continue}db.doc('inbox/'+uid+'/m/'+c.doc.id).delete().catch(()=>{})}if(cur){rm();mr()}rs()},()=>{});
+ const hb=()=>{if(document.hidden)return;db.doc('users/'+uid).update({seen:Date.now()}).catch(()=>{})};
+ setTimeout(autoClean,4000);hb();setInterval(hb,me.eco?3e5:6e4);document.addEventListener('visibilitychange',hb)}
+init();
+</script></body></html>
